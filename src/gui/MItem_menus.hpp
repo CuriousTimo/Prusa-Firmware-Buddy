@@ -186,6 +186,12 @@ using MI_TOUCH_PLAYGROUND
 using MI_PRINTER_TYPE_CHANGED
     = MI_SCREEN_DEV<"Printer Type Changed"_tstr, class ScreenPrinterTypeChanged>;
 
+#elif PRINTER_IS_PRUSA_MINI()
+
+// The development items do not fit in the flash; the extruder steps are needed for custom extruders
+using MI_EXPERIMENTAL_SETTINGS
+    = MI_SCREEN<N_("Experimental Settings"), class ScreenMenuExperimentalSettings>;
+
 #endif
 
 #if HAS_TRANSLATIONS()

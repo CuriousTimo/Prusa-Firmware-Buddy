@@ -7,6 +7,7 @@
 #include <basic_screen_menu.hpp>
 #include <common/extended_printer_type.hpp>
 #include <common/printer_variant/printer_variant.hpp>
+#include <option/development_items.h>
 #include <option/has_chamber_vents.h>
 #include <option/has_mmu2.h>
 #include <option/has_phase_stepping.h>
@@ -78,6 +79,9 @@ using ScreenMenuHardwareBase = BasicScreenMenu<
 #endif
 #if HAS_NOZZLE_CLEANER_LITE()
     MI_NOZZLE_CLEANER_LITE,
+#endif
+#if PRINTER_IS_PRUSA_MINI() && !DEVELOPMENT_ITEMS()
+    MI_EXPERIMENTAL_SETTINGS,
 #endif
     MI_ALWAYS_HIDDEN>;
 
