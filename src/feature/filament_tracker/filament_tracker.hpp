@@ -7,6 +7,7 @@
 #include <optional>
 #include <option/has_nextruder.h>
 #include <option/has_indx_head.h>
+#include <printers.h>
 #include <tool_index.hpp>
 #include <utils/storage/strong_index_array.hpp>
 
@@ -30,6 +31,10 @@ public:
     static constexpr float extruder_to_nozzle_distance = 40.f; // mm
 #elif HAS_INDX_HEAD()
     static constexpr float extruder_to_nozzle_distance = 27.f; // mm
+#elif PRINTER_IS_PRUSA_MINI()
+    static constexpr float extruder_to_nozzle_distance = 320.f; // mm, bowden (provisional)
+#elif PRINTER_IS_PRUSA_MK3_5()
+    static constexpr float extruder_to_nozzle_distance = 50.f; // mm (provisional)
 #else
     #error
 #endif

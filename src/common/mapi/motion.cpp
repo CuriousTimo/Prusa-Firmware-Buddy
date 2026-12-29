@@ -74,7 +74,7 @@ void fully_deretract([[maybe_unused]] float fr_mm_s) {
     buddy::auto_retract().maybe_deretract_to_nozzle();
 #endif
 
-#if HAS_FILAMENT_TRACKER()
+#if HAS_FILAMENT_TRACKER() && HAS_AUTO_RETRACT()
     mapi::extruder_move(buddy::filament_tracker().get_retracted_distance(*tool).value_or(0), fr_mm_s);
 #endif
 
@@ -108,7 +108,7 @@ namespace {
         }
 #endif
 
-#if HAS_FILAMENT_TRACKER()
+#if HAS_FILAMENT_TRACKER() && HAS_AUTO_RETRACT()
         // Only resort to filament tracker if we were not auto_retracted
         // auto_retract data is persistent across restarts, so it has higher priority
         // and while auto_retracted, no extruder moves are permitted, so the value should be exact

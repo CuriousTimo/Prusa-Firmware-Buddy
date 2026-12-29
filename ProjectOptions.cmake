@@ -639,6 +639,8 @@ set_feature_for_printers(
 set_feature_for_printers(HAS_SWITCHABLE_AUTO_RETRACT "COREONE" "COREONEL" "MK4" "iX" "XL")
 set_feature_for_printers(
   HAS_FILAMENT_TRACKER
+  "MINI"
+  "MK3.5"
   "COREONE"
   "COREONE_INDX"
   "COREONEL"

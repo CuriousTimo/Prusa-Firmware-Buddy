@@ -1788,7 +1788,7 @@ void Pause::filament_change(const pause::Settings &settings_, bool is_filament_s
 
     float initial_retracted_distance = 0;
 
-#if HAS_FILAMENT_TRACKER()
+#if HAS_FILAMENT_TRACKER() && HAS_AUTO_RETRACT()
     // Snapshot the current retraction, so the filament can be put back to it at the end
     const auto tool = PhysicalToolIndex::currently_selected_opt();
     if (tool.has_value()) {
