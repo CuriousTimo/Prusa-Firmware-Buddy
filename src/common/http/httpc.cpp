@@ -218,7 +218,11 @@ optional<Error> HttpClient::send_request(const char *host, Connection *conn, Req
     CHECKED(buffer.header("User-Agent-Printer", PrinterModelInfo::current().id_str, std::nullopt));
     CHECKED(buffer.header("User-Agent-Version", version::project_version_full, std::nullopt));
     if (has_body(method)) {
-        CHECKED(buffer.header("Transfer-Encoding", "chunked", nullopt));
+        if (const auto body = request.fixed_body()) {
+            CHECKED(buffer.write_fmt("Content-Length: %u\r\n", static_cast<unsigned>(body->size())));
+        } else {
+            CHECKED(buffer.header("Transfer-Encoding", "chunked", nullopt));
+        }
         CHECKED(buffer.header("Content-Type", to_str(request.content_type()), nullopt));
     }
 
@@ -242,6 +246,11 @@ optional<Error> HttpClient::send_request(const char *host, Connection *conn, Req
     CHECKED(buffer.write_fmt("\r\n"));
 
     optional<Error> err_out = nullopt;
+
+    if (const auto body = request.fixed_body()) {
+        CHECKED(buffer.flush());
+        return conn->tx_all(body->data(), body->size());
+    }
 
     if (has_body(method)) {
         bool has_more = true;

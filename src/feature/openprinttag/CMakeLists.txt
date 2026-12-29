@@ -6,6 +6,12 @@ target_sources(
                    tool_tag_buddy.cpp utils.cpp
   )
 
+if(HAS_ANFC_OVER_IP)
+  target_sources(
+    firmware PRIVATE ip_reader.cpp ${CMAKE_SOURCE_DIR}/src/puppies/communication_status.cpp
+    )
+endif()
+
 # Will get optimized out, added just for checking that it compiles
 target_sources(firmware PRIVATE usage_example.cpp)
 

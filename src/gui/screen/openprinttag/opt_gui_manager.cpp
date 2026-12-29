@@ -3,13 +3,18 @@
 #include "opt_gui_manager.hpp"
 #include "screen_opt_detected.hpp"
 #include "screen_opt_lost.hpp"
-#include "screen_opt_flashing.hpp"
+#include <option/has_anfc_over_ip.h>
+#if !HAS_ANFC_OVER_IP()
+    #include "screen_opt_flashing.hpp"
+#endif
 
 #include <ScreenFactory.hpp>
 #include <ScreenHandler.hpp>
 
-#include <puppies/cyphal_node_table_host.hpp>
-#include <xbuddy_extension/shared_enums.hpp>
+#if !HAS_ANFC_OVER_IP()
+    #include <puppies/cyphal_node_table_host.hpp>
+    #include <xbuddy_extension/shared_enums.hpp>
+#endif
 
 #include <feature/activity_tracker/activity_tracker.hpp>
 
@@ -67,6 +72,7 @@ void gui_loop_opt() {
         }
     }
 
+#if !HAS_ANFC_OVER_IP()
     // Reader firmware update: pop up once per update
     {
         static bool prev_flashing = false;
@@ -77,6 +83,7 @@ void gui_loop_opt() {
         }
         prev_flashing = flashing;
     }
+#endif
 }
 
 } // namespace buddy::openprinttag

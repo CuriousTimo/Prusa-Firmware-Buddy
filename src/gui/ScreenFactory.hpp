@@ -1,5 +1,7 @@
 #pragma once
 
+#include <option/has_anfc_over_ip.h>
+
 #include <static_alocation_ptr.hpp>
 #include <screen.hpp>
 #include <array>
@@ -14,7 +16,7 @@ class ScreenFactory {
 #if PRINTER_IS_PRUSA_XL()
     using Storage = std::array<uint8_t, 4280>;
 #elif PRINTER_IS_PRUSA_MINI()
-    using Storage = std::array<uint8_t, 3368>;
+    using Storage = std::array<uint8_t, HAS_ANFC_OVER_IP() ? 3816 : 3368>;
 #elif HAS_INDX()
     using Storage = std::array<uint8_t, 4400>;
 #else

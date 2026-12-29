@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <variant>
 #include "connection.hpp"
 #include "types.h"
@@ -25,6 +26,9 @@ public:
     virtual const HeaderOut *extra_headers() const;
     virtual std::variant<size_t, Error> write_body_chunk(char *data, size_t size);
     virtual const char *connection() const;
+    /// Body with a length known in advance. If set, it is sent with Content-Length
+    /// instead of chunked and write_body_chunk is not used.
+    virtual std::optional<std::span<const uint8_t>> fixed_body() const { return std::nullopt; }
 };
 
 class Response {

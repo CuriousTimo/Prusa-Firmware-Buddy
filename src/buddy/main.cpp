@@ -147,6 +147,11 @@
     #error "Can't have connect without WUI"
 #endif
 
+#include <option/has_anfc_over_ip.h>
+#if HAS_ANFC_OVER_IP()
+    #include <feature/openprinttag/ip_reader.hpp>
+#endif
+
 using namespace crash_dump;
 
 LOG_COMPONENT_REF(Buddy);
@@ -182,6 +187,9 @@ struct TaskControlBlock {
 #if BUDDY_ENABLE_CONNECT()
     StaticTask_t connect;
 #endif
+#if HAS_ANFC_OVER_IP()
+    StaticTask_t opt_reader;
+#endif
 #if RTT_METRICS_ENABLED()
     StaticTask_t rtt_metrics;
 #endif
@@ -206,6 +214,9 @@ struct TaskStack {
 #endif
 #if BUDDY_ENABLE_CONNECT()
     uint32_t connect[2336];
+#endif
+#if HAS_ANFC_OVER_IP()
+    uint32_t opt_reader[896];
 #endif
 #if RTT_METRICS_ENABLED()
     uint32_t rtt_metrics[100];
@@ -611,6 +622,10 @@ extern "C" void main_cpp(void) {
 
 #if BUDDY_ENABLE_CONNECT()
     create_task("connect", connect_client::run, TASK_PRIORITY_CONNECT, task_stack.connect, task_control_block.connect);
+#endif
+
+#if HAS_ANFC_OVER_IP()
+    create_task("opt_reader", buddy::openprinttag::ip_reader_task, TASK_PRIORITY_CONNECT, task_stack.opt_reader, task_control_block.opt_reader);
 #endif
 
     // There is no point in initializing syslog before networking is up

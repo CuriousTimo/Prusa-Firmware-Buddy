@@ -9,7 +9,6 @@
 #include <screen/openprinttag/screen_opt_info.hpp>
 #include <screen/openprinttag/opt_request_wizard.hpp>
 
-static_assert(HAS_LARGE_DISPLAY(), "This screen has been only done for a large display");
 
 namespace buddy::openprinttag {
 

@@ -3,6 +3,7 @@
 
 #include <gui/ScreenHandler.hpp>
 #include <common/marlin_vars.hpp>
+#include <timing.h>
 
 namespace buddy::openprinttag {
 

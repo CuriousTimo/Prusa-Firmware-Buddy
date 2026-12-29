@@ -829,7 +829,9 @@ else()
 endif()
 define_boolean_option(HAS_CYPHAL ${HAS_CYPHAL})
 
-set_feature_for_printers(HAS_ANFC "COREONE" "COREONEL")
+set_feature_for_printers(HAS_ANFC "COREONE" "COREONEL" "MINI")
+# The tag reader is reached over the network (ESP32 bridge) instead of CAN through the xBuddy extension
+set_feature_for_printers(HAS_ANFC_OVER_IP "MINI")
 
 set_feature_for_printers(HAS_ANFC_FOR_MULTIPLE_TOOLS)
 
@@ -1067,7 +1069,7 @@ if(HAS_DWARF
    OR HAS_INDX_HEAD
    OR HAS_PUPPY_MODULARBED
    OR HAS_XBUDDY_EXTENSION
-   OR HAS_ANFC
+   OR (HAS_ANFC AND NOT HAS_ANFC_OVER_IP)
    OR HAS_TOOL_OFFSET_SENSOR
    OR HAS_INDX_HEAD
    OR HAS_XL_CAN

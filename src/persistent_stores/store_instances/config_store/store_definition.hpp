@@ -66,6 +66,7 @@
 #include <option/has_psu_fan.h>
 #include <option/has_heatbed_screws_during_transport.h>
 #include <option/has_anfc.h>
+#include <option/has_anfc_over_ip.h>
 #include <option/has_gantry_squareness_check.h>
 #include <option/has_htcontroller.h>
 #include <option/has_indx.h>
@@ -547,6 +548,11 @@ struct CurrentStore
     /// Tags assigned to specific tools. See ToolTag::for_tool_assigned
     /// Not using ToolTag::UIDHash here to avoid dependency hell. static_asserted inside tool_tag.cpp
     StoreItemArray<uint16_t, uint16_t(0), ItemFlag::printer_state, journal::hash("OpenPrintTag assigned tool"), 16, VirtualToolIndex::count> adhoc_filament_assigned_openprinttag;
+
+    #if HAS_ANFC_OVER_IP()
+    /// IPv4 address of the network tag reader, 0 = not configured
+    StoreItem<uint32_t, 0, ItemFlag::network, journal::hash("OpenPrintTag reader IP")> openprinttag_reader_ip;
+    #endif
 
     /// !!! ONLY ONE SLOT SUPPORTED, We don't have big enough EEPROM :( Every record is 48 B.
     StoreItemArray<FilamentTypeParameters_EEPROM6, AnyDefaultConstructor {}, ItemFlag::printer_state, journal::hash("Adhoc Filament Parameters 6"), 16, 1> adhoc_filament_parameters_6;

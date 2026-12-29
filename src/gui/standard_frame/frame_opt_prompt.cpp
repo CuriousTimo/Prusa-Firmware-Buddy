@@ -14,7 +14,6 @@
 #include <gui_utils.hpp>
 #include <utils/optional_extensions.hpp>
 
-static_assert(HAS_LARGE_DISPLAY(), "This frame has been only done for a large display");
 
 namespace buddy::openprinttag {
 
@@ -111,8 +110,15 @@ FrameOPTPrompt::FrameOPTPrompt(window_frame_t *parent, const string_view_utf8 &t
         const auto spool_img = spool_image_.image();
         spool_image_.SetRect(Rect16::fromLTWH(content_rect.Left() + 16, content_rect.Top(), spool_img.w, spool_img.h));
 
+#if HAS_MINI_DISPLAY()
+        // No space for the spool image next to the texts
+        spool_image_.Hide();
+        const int16_t titles_x = content_rect.Left();
+        const int16_t values_x = titles_x + 72;
+#else
         const int16_t titles_x = spool_image_.GetRect().Right() + 24;
         const int16_t values_x = titles_x + 82;
+#endif
         const int16_t row_height = 28;
         int16_t y = content_rect.Top();
 
