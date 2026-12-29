@@ -267,12 +267,7 @@ void st7789v_cmd_rd(uint8_t cmd, uint8_t *pdata) {
 /// Like st7789v_cmd_rd, but for displays that answer on SDA (half duplex, IM3 low) instead of SDO.
 /// Many third-party MINI displays are wired so. The command goes out on MOSI, then the SPI is switched
 /// to one-line (bidirectional) mode and the answer is read back on the same MOSI/SDA line.
-///
-/// In this mode the clock runs on by itself until the SPI is disabled, so a byte that is not picked up in
-/// time is lost. Hence interrupts are off while reading (about 12 us), and the clock is lowered from
-/// 21 MHz to 2.6 MHz: the ST7789V is specified for reads up to 6.6 MHz only.
-/// @returns false if the answer is not complete
-static bool st7789v_cmd_rd_half_duplex(uint8_t cmd, uint8_t *pdata) {
+static void st7789v_cmd_rd_half_duplex(uint8_t cmd, uint8_t *pdata) {
     uint16_t tmp_flg = st7789v_flg; // save flags
     if (st7789v_flg & FLG_CS) {
         st7789v_clr_cs(); // CS = L
@@ -281,37 +276,19 @@ static bool st7789v_cmd_rd_half_duplex(uint8_t cmd, uint8_t *pdata) {
         st7789v_clr_rs(); // RS = L
     }
     SPI_HandleTypeDef *hspi = spi_handle_lcd;
-    SPI_TypeDef *spi = hspi->Instance;
-    bool complete = HAL_SPI_Transmit(hspi, &cmd, 1, HAL_MAX_DELAY) == HAL_OK; // returns when the bus is idle
-
+    HAL_SPI_Transmit(hspi, &cmd, 1, HAL_MAX_DELAY);
+    const uint32_t direction = hspi->Init.Direction;
     __HAL_SPI_DISABLE(hspi);
-    const uint32_t cr1 = spi->CR1;
-    __HAL_SPI_CLEAR_OVRFLAG(hspi); // also drops a stale received byte
-    {
-        buddy::InterruptDisabler _;
-        // BIDIMODE with BIDIOE = 0: MOSI becomes the input, the clock starts when SPE is set
-        spi->CR1 = (cr1 & ~(SPI_CR1_BR | SPI_CR1_BIDIOE)) | SPI_BAUDRATEPRESCALER_16 | SPI_CR1_BIDIMODE;
-        spi->CR1 |= SPI_CR1_SPE;
-        for (uint8_t i = 0; i < ST7789V_MAX_COMMAND_READ_LENGHT && complete; i++) {
-            uint32_t spins = 2000; // a byte takes about 500 CPU cycles
-            while (!(spi->SR & SPI_SR_RXNE) && --spins) {
-            }
-            complete = spins != 0;
-            pdata[i] = *reinterpret_cast<volatile uint8_t *>(&spi->DR);
-        }
-        complete = complete && !(spi->SR & SPI_SR_OVR);
-        spi->CR1 &= ~SPI_CR1_SPE;
-    }
-    // The byte that was started last may still be on its way
-    for (uint32_t spins = 2000; (spi->SR & SPI_SR_BSY) && spins; spins--) {
-    }
-    spi->CR1 = cr1; // full duplex, full speed; the next HAL call enables the SPI
+    hspi->Init.Direction = SPI_DIRECTION_1LINE;
+    SET_BIT(hspi->Instance->CR1, SPI_CR1_BIDIMODE);
+    HAL_SPI_Receive(hspi, pdata, ST7789V_MAX_COMMAND_READ_LENGHT, 10);
+    __HAL_SPI_DISABLE(hspi);
+    CLEAR_BIT(hspi->Instance->CR1, SPI_CR1_BIDIMODE | SPI_CR1_BIDIOE);
+    hspi->Init.Direction = direction;
     __HAL_SPI_CLEAR_OVRFLAG(hspi);
-
     if (tmp_flg & FLG_CS) {
         st7789v_set_cs();
     }
-    return complete;
 }
 #pragma GCC pop_options
 
@@ -403,7 +380,7 @@ static constexpr uint8_t ST7789V_CHECKS_BEFORE_RESET = 3;
 /// Resets that do not bring the answer back before the check is given up
 static constexpr uint8_t ST7789V_MAX_USELESS_RESETS = 3;
 /// Equal answers in a row needed to trust a display at start-up
-static constexpr uint8_t ST7789V_READS_TO_TRUST = 8;
+static constexpr uint8_t ST7789V_READS_TO_TRUST = 3;
 
 static bool st7789v_full_duplex_ok() {
     uint8_t pdata[ST7789V_MAX_COMMAND_READ_LENGHT] = { 0x00 };
@@ -413,15 +390,13 @@ static bool st7789v_full_duplex_ok() {
 
 static bool st7789v_half_duplex_ok() {
     uint8_t pdata[ST7789V_MAX_COMMAND_READ_LENGHT] = { 0x00 };
-    return st7789v_cmd_rd_half_duplex(CMD_MADCTLRD, pdata)
-        && memcmp(pdata, st7789v_half_duplex_good, ST7789V_MAX_COMMAND_READ_LENGHT) == 0;
+    st7789v_cmd_rd_half_duplex(CMD_MADCTLRD, pdata);
+    return memcmp(pdata, st7789v_half_duplex_good, ST7789V_MAX_COMMAND_READ_LENGHT) == 0;
 }
 
 /// Learns the half-duplex answer. Usable when the line is not stuck high or low and all reads agree.
 static bool st7789v_learn_half_duplex() {
-    if (!st7789v_cmd_rd_half_duplex(CMD_MADCTLRD, st7789v_half_duplex_good)) {
-        return false;
-    }
+    st7789v_cmd_rd_half_duplex(CMD_MADCTLRD, st7789v_half_duplex_good);
     bool all_low = true, all_high = true;
     for (uint8_t byte : st7789v_half_duplex_good) {
         all_low &= byte == 0x00;
